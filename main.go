@@ -41,6 +41,11 @@ func main() {
 				Usage:   "whitelist environment variables",
 			},
 			&cli.StringSliceFlag{
+				Name:    "cap-add",
+				Aliases: []string{"c"},
+				Usage:   "add Linux capabilities",
+			},
+			&cli.StringSliceFlag{
 				Name:    "volume",
 				Aliases: []string{"v"},
 				Usage:   "bind mount a volume",
@@ -57,6 +62,10 @@ func main() {
 			&cli.StringFlag{
 				Name:  "ports",
 				Usage: "ports to use",
+			},
+			&cli.StringFlag{
+				Name:  "user",
+				Usage: "user name or UID",
 			},
 			&cli.StringFlag{
 				Name:  "module",
@@ -80,8 +89,10 @@ func generate(c *cli.Context) error {
 		Image:   c.String("image"),
 		Embed:   c.Bool("embed"),
 		Workdir: c.String("workdir"),
+		CapAdd:  c.StringSlice("cap-add"),
 		Env:     c.StringSlice("env"),
 		Ports:   c.String("ports"),
+		User:    c.String("user"),
 		Volumes: c.StringSlice("volume"),
 	}
 

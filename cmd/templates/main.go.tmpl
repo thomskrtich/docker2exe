@@ -18,9 +18,11 @@ func main() {
 	shim := Shim{
 		Image: "{{.Image}}",
 		Workdir: "{{.Workdir}}",
+		CapAdd: {{printf "%#v" .CapAdd}},
 		Env: {{printf "%#v" .Env}},
 		Volumes: {{printf "%#v" .Volumes}},
         Ports: "{{.Ports}}",
+        User: "{{.User}}",
 		Stdout: ioutil.Discard,
 		Stderr: os.Stderr,
 	}

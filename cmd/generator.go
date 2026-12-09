@@ -21,9 +21,11 @@ type Generator struct {
 	Image   string
 	Embed   bool
 	Workdir string
+	CapAdd  []string
 	Env     []string
 	Volumes []string
 	Ports   string
+	User    string
 }
 
 func (gen *Generator) Run() error {

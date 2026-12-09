@@ -6,6 +6,9 @@ import (
 	"os"
 	"os/exec"
 	"syscall"
+	"net"
+	"time"
+	"strings"
 
 	"github.com/mattn/go-isatty"
 )
@@ -13,9 +16,11 @@ import (
 type Shim struct {
 	Image   string
 	Workdir string
+	CapAdd  []string
 	Env     []string
 	Volumes []string
 	Ports   string
+	User    string
 	Stdout  io.Writer
 	Stderr  io.Writer
 }
@@ -92,6 +97,10 @@ func (shim *Shim) assembleRunArgs() ([]string, error) {
 		args = append(args, "-it")
 	}
 
+	for _, cap := range shim.CapAdd {
+		args = append(args, "--cap-add", cap)
+	}
+
 	for _, env := range shim.Env {
 		args = append(args, "-e", env)
 	}
@@ -100,8 +109,13 @@ func (shim *Shim) assembleRunArgs() ([]string, error) {
 		args = append(args, "-v", volume)
 	}
 
-	if shim.Ports != "" {
+	port := strings.SplitN(shim.Ports, ":", 2)
+	if shim.Ports != "" && !isPortListening(port[0]) {
 		args = append(args, "-p", shim.Ports)
+	}
+
+	if shim.User != "" {
+		args = append(args, "-u", shim.User)
 	}
 
 	if shim.Workdir != "" {
@@ -115,4 +129,14 @@ func (shim *Shim) assembleRunArgs() ([]string, error) {
 	}
 
 	return append(args, shim.Image), nil
+}
+
+func isPortListening(port string) bool {
+	address := net.JoinHostPort("127.0.0.1", port)
+	conn, err := net.DialTimeout("tcp", address, 500*time.Millisecond)
+	if err != nil {
+		return false
+	}
+	conn.Close()
+	return true
 }
