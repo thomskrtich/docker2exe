@@ -9,11 +9,13 @@ import (
 	"net"
 	"time"
 	"strings"
+    "math/rand"
 
 	"github.com/mattn/go-isatty"
 )
 
 type Shim struct {
+	Name    string
 	Image   string
 	Workdir string
 	CapAdd  []string
@@ -95,6 +97,10 @@ func (shim *Shim) assembleRunArgs() ([]string, error) {
 
 	if isatty.IsTerminal(os.Stdout.Fd()) {
 		args = append(args, "-it")
+	}
+
+	if shim.Name != "" {
+		args = append(args, "--name", fmt.Sprintf("%s_run_%d", shim.Name, rand.Int31()))
 	}
 
 	for _, cap := range shim.CapAdd {

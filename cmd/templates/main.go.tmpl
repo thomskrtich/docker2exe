@@ -16,6 +16,7 @@ var embedded embed.FS
 
 func main() {
 	shim := Shim{
+		Name: "{{.Name}}",
 		Image: "{{.Image}}",
 		Workdir: "{{.Workdir}}",
 		CapAdd: {{printf "%#v" .CapAdd}},
