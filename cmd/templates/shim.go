@@ -37,7 +37,7 @@ func (shim *Shim) Pull() error {
 }
 
 func (shim *Shim) Load(file io.Reader) error {
-	cmd := shim.docker("docker", "load")
+	cmd := shim.docker("load")
 
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
@@ -106,7 +106,13 @@ func (shim *Shim) assembleRunArgs() ([]string, error) {
 	}
 
 	for _, volume := range shim.Volumes {
-		args = append(args, "-v", volume)
+		expanded, _, err := expandStrict(volume)
+
+		if err != nil {
+			args = append(args, "-v", volume)
+		} else {
+			args = append(args, "-v", expanded)
+		}	
 	}
 
 	port := strings.SplitN(shim.Ports, ":", 2)
@@ -139,4 +145,26 @@ func isPortListening(port string) bool {
 	}
 	conn.Close()
 	return true
+}
+
+func expandStrict(input string) (string, []string, error) {
+	var detected []string
+	var missing []string
+
+	result := os.Expand(input, func(key string) string {
+		detected = append(detected, key)
+
+		// os.LookupEnv distinguishes between an unset variable and an empty one
+		val, exists := os.LookupEnv(key)
+		if !exists {
+			missing = append(missing, key)
+			return ""
+		}
+		return val
+	})
+
+	if len(missing) > 0 {
+		return result, detected, fmt.Errorf("missing environment variables: %v", missing)
+	}
+	return result, detected, nil
 }
