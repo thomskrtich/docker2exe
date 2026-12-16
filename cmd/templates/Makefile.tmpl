@@ -29,4 +29,5 @@ $(OUTPUT):
 	mkdir $(OUTPUT)
 
 $(TARGETS): $(SOURCES) $(OUTPUT)
-	GOOS=$(os) GOARCH=$(arch) go build -o "$(OUTPUT)/$(NAME)-$(os)-$(arch)"
+	$(eval EXT := $(if $(filter windows,$(os)),.exe,))
+	GOOS=$(os) GOARCH=$(arch) go build -o "$(OUTPUT)/$(NAME)-$(os)-$(arch)$(EXT)"
