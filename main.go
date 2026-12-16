@@ -26,6 +26,10 @@ func main() {
 				Name:     "image",
 				Usage:    "name of your docker image",
 			},
+			&cli.StringFlag{
+				Name:  "url",
+				Usage: "update url to check for new versions",
+			},
 			&cli.BoolFlag{
 				Name:  "embed",
 				Usage: "embed a docker image in the binary",
@@ -87,6 +91,7 @@ func generate(c *cli.Context) error {
 		Targets: c.StringSlice("target"),
 		Module:  c.String("module"),
 		Image:   c.String("image"),
+		Url:     c.String("url"),
 		Embed:   c.Bool("embed"),
 		Workdir: c.String("workdir"),
 		CapAdd:  c.StringSlice("cap-add"),

@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"fmt"
+	"strings"
 	"io/ioutil"
 {{- if .Embed}}
 	"embed"
@@ -18,6 +19,7 @@ func main() {
 	shim := Shim{
 		Name: "{{.Name}}",
 		Image: "{{.Image}}",
+		Url: "{{.Url}}",
 		Workdir: "{{.Workdir}}",
 		CapAdd: {{printf "%#v" .CapAdd}},
 		Env: {{printf "%#v" .Env}},
@@ -54,6 +56,9 @@ func run(shim Shim) error {
 		}
 	{{end}}
 	}
+
+    imageVersion := strings.SplitN(shim.Image, ":", 2)[1]
+	shim.Update(imageVersion, shim.Url)
 
 	return shim.Exec(os.Args[1:])
 }

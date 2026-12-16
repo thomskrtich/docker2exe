@@ -19,6 +19,7 @@ type Generator struct {
 	Targets []string
 	Module  string
 	Image   string
+	Url     string
 	Embed   bool
 	Workdir string
 	CapAdd  []string

@@ -1,15 +1,17 @@
 package main
 
 import (
+	"encoding/xml"
 	"fmt"
 	"io"
+	"math/rand"
+	"net"
+	"net/http"
 	"os"
 	"os/exec"
-	"syscall"
-	"net"
-	"time"
 	"strings"
-    "math/rand"
+	"syscall"
+	"time"
 
 	"github.com/mattn/go-isatty"
 )
@@ -17,6 +19,7 @@ import (
 type Shim struct {
 	Name    string
 	Image   string
+	Url     string
 	Workdir string
 	CapAdd  []string
 	Env     []string
@@ -25,6 +28,33 @@ type Shim struct {
 	User    string
 	Stdout  io.Writer
 	Stderr  io.Writer
+}
+
+// UpdateInfo matches the structure of your remote XML file
+type UpdateInfo struct {
+	XMLName     xml.Name `xml:"update"`
+	Version     string   `xml:"version"`
+	ReleaseDate string   `xml:"releaseDate"`
+	DownloadURL string   `xml:"url"`
+	Notes       string   `xml:"notes"`
+}
+
+func (shim *Shim) Update(currentVersion string, feedURL string) error {
+	if feedURL == "" {
+		return nil
+	}
+
+	update, available, err := checkForUpdates(feedURL, currentVersion)
+	if err != nil {
+		fmt.Println("Update check error:", err)
+		return nil
+	}
+
+	if available {
+		fmt.Printf("New version %s available!\nDownload at: %s\n", update.Version, update.DownloadURL)
+	}
+
+	return err
 }
 
 func (shim *Shim) Exists() bool {
@@ -118,7 +148,7 @@ func (shim *Shim) assembleRunArgs() ([]string, error) {
 			args = append(args, "-v", volume)
 		} else {
 			args = append(args, "-v", expanded)
-		}	
+		}
 	}
 
 	port := strings.SplitN(shim.Ports, ":", 2)
@@ -173,4 +203,31 @@ func expandStrict(input string) (string, []string, error) {
 		return result, detected, fmt.Errorf("missing environment variables: %v", missing)
 	}
 	return result, detected, nil
+}
+
+func checkForUpdates(feedURL, currentVersion string) (*UpdateInfo, bool, error) {
+	client := &http.Client{Timeout: 10 * time.Second}
+	resp, err := client.Get(feedURL)
+	if err != nil {
+		return nil, false, fmt.Errorf("failed to fetch update XML: %w", err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return nil, false, fmt.Errorf("unexpected status code: %d", resp.StatusCode)
+	}
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, false, fmt.Errorf("failed to read response: %w", err)
+	}
+
+	var info UpdateInfo
+	if err := xml.Unmarshal(body, &info); err != nil {
+		return nil, false, fmt.Errorf("failed to parse XML: %w", err)
+	}
+
+	// Simple string comparison; use a semver library for complex versioning
+	hasUpdate := info.Version != "" && info.Version != currentVersion
+	return &info, hasUpdate, nil
 }
