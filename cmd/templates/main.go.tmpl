@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 	"io/ioutil"
+	"path/filepath"
 {{- if .Embed}}
 	"embed"
 {{- end}}
@@ -57,8 +58,14 @@ func run(shim Shim) error {
 	{{end}}
 	}
 
+	exePath, err := os.Executable()
+	if err != nil {
+		panic(err)
+	}
+
+	exeName := filepath.Base(exePath)
     imageVersion := strings.SplitN(shim.Image, ":", 2)[1]
-	shim.Update(imageVersion, shim.Url)
+	shim.Update(exeName, imageVersion, shim.Url)
 
 	return shim.Exec(os.Args[1:])
 }

@@ -39,7 +39,7 @@ type UpdateInfo struct {
 	Notes       string   `xml:"notes"`
 }
 
-func (shim *Shim) Update(currentVersion string, feedURL string) error {
+func (shim *Shim) Update(exeName string, currentVersion string, feedURL string) error {
 	if feedURL == "" {
 		return nil
 	}
@@ -50,8 +50,10 @@ func (shim *Shim) Update(currentVersion string, feedURL string) error {
 		return nil
 	}
 
+	downloadURL := fmt.Sprintf("%s/%s", update.DownloadURL, exeName)
+
 	if available {
-		fmt.Printf("New version %s available!\nDownload at: %s\n", update.Version, update.DownloadURL)
+		fmt.Printf("New version %s available!\nDownload at: %s\n", update.Version, downloadURL)
 	}
 
 	return err
