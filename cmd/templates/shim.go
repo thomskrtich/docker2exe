@@ -99,7 +99,7 @@ func (shim *Shim) Load(file io.Reader) error {
 }
 
 func (shim *Shim) Exec(containerArgs []string) error {
-	fmt.Printf("Starging...\n")
+	fmt.Printf("Starting...\n")
 	cmd := shim.docker()
 	if cmd.Err != nil {
 		return cmd.Err
