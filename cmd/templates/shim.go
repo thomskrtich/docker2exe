@@ -67,10 +67,12 @@ func (shim *Shim) Exists() bool {
 }
 
 func (shim *Shim) Pull() error {
+	fmt.Printf("Pulling image %s...\n", shim.Image)
 	return shim.docker("pull", shim.Image).Run()
 }
 
 func (shim *Shim) Load(file io.Reader) error {
+	fmt.Printf("Loading image: %s\n", shim.Image)
 	cmd := shim.docker("load")
 
 	stdin, err := cmd.StdinPipe()
@@ -97,6 +99,7 @@ func (shim *Shim) Load(file io.Reader) error {
 }
 
 func (shim *Shim) Exec(containerArgs []string) error {
+	fmt.Printf("Starging...\n")
 	cmd := shim.docker()
 	if cmd.Err != nil {
 		return cmd.Err
